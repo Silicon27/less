@@ -28,9 +28,9 @@ namespace less {
     using Source =
         less::make_string_literal_t<>;
     using Options =
-
+        // we need to implement a compile time version of variant, or just store it as a map linke to arrays
     using Flags =
-
+        // flag map
 }
 
 #endif //SOURCE_HPP

@@ -12,11 +12,26 @@
 #include <support/packsupport.hpp>
 
 namespace less {
-    template <template <typename...> class K, typename... T> // TODO change T to NTTP and change logic overall
-    requires (homogeneous_pack<T...> && std::is_same_v<array<pack_type_t<T...>, T...>, K<T...>>)
-    struct Flag_Map {
 
+    template <typename KTp, KTp... Ks>
+    struct Flag_Map {
+        using Key_Array_t = array<KTp, Ks...>;
+
+        template <bool... Bs>
+        struct Value {
+            static_assert(sizeof...(Bs) == sizeof...(Ks), "Value count must match key count");
+
+            using Value_Array_t = array<bool, Bs...>;
+
+            static consteval bool at(KTp k) {
+                constexpr bool vals[] = {Bs...};
+                return vals[pack_index_of<KTp, Ks...>(k)];
+            }
+
+            static constexpr std::size_t size = sizeof...(Bs);
+        };
     };
+
 }
 
 #endif //FLAG_MAP_HPP

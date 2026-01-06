@@ -7,7 +7,13 @@
 namespace less {
 
     template <char... Cs>
-    consteval auto has_trailing_null() { return pack_at<sizeof...(Cs) - 1, char, Cs>() == '\0'; }
+    consteval auto has_trailing_null() {
+        if constexpr (sizeof...(Cs) == 0) {
+            return false;
+        } else {
+            return pack_at<sizeof...(Cs) - 1, Cs...>() == '\0';
+        }
+    }
 
     template <char... Cs>
     struct string {
@@ -92,7 +98,7 @@ namespace less {
         if constexpr (has_trailing_null<Str[Is]...>()) {
             return string<Str[Is]...>{};
         } else  {
-            return string<Str[Is], '\0'>{};
+            return string<Str[Is]..., '\0'>{};
         }
     }
 

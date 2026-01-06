@@ -4,7 +4,7 @@
 
 #ifndef ARRAY_HPP
 #define ARRAY_HPP
-#include <cstdio>
+
 #include <type_traits>
 
 namespace less {
@@ -18,10 +18,11 @@ namespace less {
 
         using value_type = T;
 
-        consteval static inline T& at(int i) {
-            static_assert(i < size, "index out of bounds");
-            static_assert(i >= 0, "negative index");
-            return values[i];
+        template <int I>
+        consteval static inline T& at() {
+            static_assert(I < size, "index out of bounds");
+            static_assert(I >= 0, "negative index");
+            return values[I];
         }
     };
 
@@ -29,10 +30,10 @@ namespace less {
     struct append;
 
     template <typename A1, typename A2>
-    requires (std::is_same_v(typename A1::value_type, typename A2::value_type))
+    requires (std::is_same_v<typename A1::value_type, typename A2::value_type>)
     struct append <A1, A2> {
 
-        using value_type = typename A1::value_type;
+        using value_type = A1::value_type;
 
         using type = decltype(
             []<value_type... Vs1, value_type... Vs2>(array<value_type, Vs1...>, array<value_type, Vs2...>)
